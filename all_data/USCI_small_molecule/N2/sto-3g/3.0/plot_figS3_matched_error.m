@@ -1,6 +1,7 @@
-%% Equal-size SHCI and USCI-SHCI seed controls for stretched N2 (3.0 angstrom)
+%% QiankunNet convergence with equal-size SHCI and USCI-SHCI seeds (N2, 3.0 angstrom)
 % Run this script from any directory. The input CSVs and PNG live beside it.
-% Each curve uses full-sector energies at recorded variational checkpoints.
+% The suffix in each QiankunNet curve name identifies the initial seed source.
+% Plot |E - E_FCI| from full-sector energies at recorded variational checkpoints.
 % The logarithmic iteration axis starts at update 1, after pretraining.
 
 dataDir = fileparts(mfilename('fullpath'));
@@ -9,8 +10,8 @@ fci = references.energy_Ha(references.method == "FCI");
 assert(isscalar(fci) && isfinite(fci), 'Expected one finite FCI reference.');
 
 seedSizes = [10 20];
-arms = ["shci" "usci_shci"];
-sourceNames = ["SHCI" "USCI-SHCI"];
+arms = ["shci" "usci_shci"];  % Seed-source keys used in the CSV files
+curveNames = ["QiankunNet-SHCI" "QiankunNet-USCI-SHCI"];
 sourceColors = [237 177 32; 126 47 142] / 255;
 lineStyles = {'-', '--'};
 markerShapes = {'o', '^'};
@@ -21,7 +22,7 @@ chemicalAccuracy = 1.6e-3;  % Hartree
 xLimits = [1 3300];
 yLimits = [5e-4 1];
 
-fig = figure('Name', 'Matched seed controls', 'NumberTitle', 'off', ...
+fig = figure('Name', 'QiankunNet convergence with matched seeds', 'NumberTitle', 'off', ...
     'Color', 'white', 'Units', 'inches', 'Position', [1 1 6.8 5.1]);
 ax = axes('Parent', fig, 'Position', [0.15 0.15 0.81 0.80], ...
     'FontName', 'Times New Roman', 'FontSize', 14, 'Color', 'white', ...
@@ -36,6 +37,7 @@ patch(ax, xLimits([1 2 2 1]), [yLimits(1) yLimits(1) chemicalAccuracy chemicalAc
 text(ax, 1.3, 7.4e-4, 'Chemical accuracy (1.6 mHa)', ...
     'FontName', 'Times New Roman', 'FontSize', 12, 'Color', [0.18 0.18 0.18]);
 
+curveLines = gobjects(numel(seedSizes), numel(arms));
 for k = 1:numel(seedSizes)
     K = seedSizes(k);
     records = readtable(fullfile(dataDir, sprintf('matched_K%d.csv', K)), ...
@@ -58,17 +60,17 @@ for k = 1:numel(seedSizes)
             markerFace = color;
         end
         [~, markerIndices] = min(abs(log(updates) - log(markerUpdates{k})), [], 1);
-        plot(ax, updates, errorHa, 'Color', color, 'LineStyle', lineStyles{k}, ...
+        curveLines(k,a) = plot(ax, updates, errorHa, 'Color', color, 'LineStyle', lineStyles{k}, ...
             'LineWidth', 2.3, 'Marker', markerShapes{k}, 'MarkerSize', 6, ...
             'MarkerIndices', unique(markerIndices), 'MarkerEdgeColor', color, ...
             'MarkerFaceColor', markerFace, ...
-            'DisplayName', sprintf('%s (K = %d)', sourceNames(a), K));
+            'DisplayName', sprintf('%s (K = %d)', curveNames(a), K));
     end
 end
 
-xlabel(ax, 'Variational update');
-ylabel(ax, 'Absolute energy error relative to FCI (Ha)');
-legend(ax, 'show', 'Location', 'northeast', 'Box', 'off', ...
+xlabel(ax, 'Iteration', 'Interpreter', 'latex', 'FontSize', 16);
+ylabel(ax, 'Absolute energy error (Ha)', 'Interpreter', 'latex', 'FontSize', 16);
+legend(ax, curveLines(:), 'Location', 'northeast', 'Box', 'off', ...
     'FontName', 'Times New Roman', 'FontSize', 12, 'Interpreter', 'none');
 exportgraphics(fig, fullfile(dataDir, 'FigS3_matched_error.png'), ...
     'Resolution', 300, 'BackgroundColor', 'white');
