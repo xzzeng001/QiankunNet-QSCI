@@ -11,7 +11,7 @@ assert(isscalar(fci) && isfinite(fci), 'Expected one finite FCI reference.');
 
 seedSizes = [10 20];
 arms = ["shci" "usci_shci"];  % Seed-source keys used in the CSV files
-curveNames = ["QiankunNet-SHCI" "QiankunNet-USCI-SHCI"];
+curveNames = ["QiankunNet-SHCI" "QiankunNet-USCI"];
 sourceColors = [237 177 32; 126 47 142] / 255;
 lineStyles = {'-', '--'};
 markerShapes = {'o', '^'};
