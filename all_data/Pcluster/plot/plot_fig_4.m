@@ -24,6 +24,7 @@ blueQSCI = [0.28 0.49 0.73];
 redQK = [0.80 0.18 0.16];
 ink = [0.16 0.16 0.16];
 refGray = [0.48 0.48 0.48];
+shade = [0.99 0.94 0.94];
 barColors = [0.79 0.79 0.79; 0.68 0.68 0.68; 0.56 0.56 0.56; ...
     blueQSCI; redQK; 0.73 0.73 0.73; 0.63 0.63 0.63; ...
     0.53 0.53 0.53; 0.43 0.43 0.43; 0.30 0.30 0.30; 0.12 0.12 0.12];
@@ -80,6 +81,8 @@ yminC = 3; ymaxC = max(1600,1.65*max(dE));
 assert(all(dE>yminC),'Displayed difference falls below the log-axis base.');
 set(axC,'YScale','log');
 xlim(axC,xBounds); ylim(axC,[yminC ymaxC]);
+patch(axC,xBounds([1 2 2 1]),[yminC yminC 20 20],shade, ...
+    'EdgeColor','none','HandleVisibility','off');
 bc = bar(axC,x,dE,0.65,'BaseValue',yminC,'FaceColor','flat','EdgeColor','none');
 bc.CData = barColors;
 for k = 1:numel(dE)
